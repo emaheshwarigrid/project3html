@@ -1,0 +1,967 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GNN Optimization & Deep Engineering Audit</title>
+    <style>
+        /* CSS Variables for Light/Vibrant Theme */
+        :root {
+            --bg-body: #f8fafc;
+            --bg-surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #64748b;
+            --accent-blue: #2563eb;
+            --accent-blue-hover: #1d4ed8;
+            --accent-light: #eff6ff;
+            --success: #059669;
+            --success-bg: #ecfdf5;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --warning: #d97706;
+            --warning-bg: #fffbeb;
+            --info: #0284c7;
+            --info-bg: #f0f9ff;
+            --border-color: #e2e8f0;
+            --border-heavy: #cbd5e1;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: all 0.2s ease-in-out;
+        }
+
+        /* Reset & Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.8;
+            padding-top: 80px;
+        }
+
+        /* Top Navigation Bar */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4%;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-brand {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-brand span {
+            color: var(--text-main);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .nav-links li {
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            padding: 12px 18px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+        }
+
+        .nav-links li:hover {
+            color: var(--accent-blue);
+            background-color: var(--accent-light);
+        }
+
+        .nav-links li.active {
+            color: var(--accent-blue);
+            background-color: var(--accent-light);
+            box-shadow: inset 0 -3px 0 var(--accent-blue);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        /* Main Content Container */
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Page Sections */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+            background: var(--bg-surface);
+            padding: 50px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 60px;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        #home.page-section {
+            background: transparent;
+            box-shadow: none;
+            border: none;
+            padding: 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 100px 20px;
+            background-color: var(--bg-surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            margin-bottom: 50px;
+            border: 1px solid var(--border-color);
+            background-image: radial-gradient(circle at top right, var(--accent-light) 0%, transparent 40%);
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            color: var(--text-main);
+            margin-bottom: 25px;
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+            font-weight: 800;
+        }
+
+        .hero h1 span {
+            color: var(--accent-blue);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 850px;
+            margin: 0 auto 35px auto;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            background-color: var(--accent-blue);
+            color: #ffffff;
+            padding: 16px 36px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.39);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-blue-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.23);
+        }
+
+        /* Content Blocks */
+        .content-block {
+            margin-bottom: 50px;
+        }
+
+        .content-block h3 {
+            font-size: 1.6rem;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid var(--bg-body);
+            padding-bottom: 10px;
+        }
+
+        .content-block p {
+            font-size: 1.05rem;
+            margin-bottom: 20px;
+            color: var(--text-muted);
+            text-align: justify;
+        }
+
+        /* Grid Layouts */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--bg-surface);
+            padding: 35px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card.interactive:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-5px);
+            cursor: pointer;
+            border-color: var(--accent-blue);
+        }
+
+        .card h3 {
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        /* Status Cards (Feedback Boxes) */
+        .status-card {
+            padding: 30px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            border-top: 6px solid;
+            margin-bottom: 20px;
+        }
+
+        .status-card.success { border-top-color: var(--success); background-color: var(--success-bg); }
+        .status-card.danger { border-top-color: var(--danger); background-color: var(--danger-bg); }
+        .status-card.info { border-top-color: var(--info); background-color: var(--info-bg); }
+        .status-card.warning { border-top-color: var(--warning); background-color: var(--warning-bg); }
+
+        .status-card h4 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        .status-card.success h4 { color: var(--success); }
+        .status-card.danger h4 { color: var(--danger); }
+        .status-card.info h4 { color: var(--info); }
+        .status-card.warning h4 { color: var(--warning); }
+        
+        .status-card p {
+            font-size: 1.05rem;
+            text-align: justify;
+            margin-bottom: 0;
+            color: var(--text-muted);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            margin: 30px 0;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            background-color: var(--bg-surface);
+            font-size: 1.05rem;
+        }
+
+        th, td {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            color: var(--text-main);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Tags & File References */
+        .tag-container {
+            margin-bottom: 25px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: var(--accent-light);
+            color: var(--accent-blue);
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #bfdbfe;
+        }
+
+        .file-list {
+            background-color: #f1f5f9;
+            padding: 25px;
+            border-radius: var(--radius);
+            margin-top: 40px;
+            border: 1px solid var(--border-heavy);
+        }
+
+        .file-list h4 {
+            margin-bottom: 15px;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-tag {
+            display: inline-flex;
+            align-items: center;
+            background-color: var(--text-main);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.85rem;
+            margin: 5px 5px 5px 0;
+            transition: var(--transition);
+        }
+
+        .file-tag:hover {
+            background-color: var(--accent-blue);
+        }
+
+        /* Typography Extras */
+        .section-header {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .section-header h2 {
+            font-size: 2.6rem;
+            color: var(--text-main);
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 15px;
+        }
+
+        .section-header p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        ul, ol {
+            padding-left: 25px;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            font-size: 1.05rem;
+        }
+
+        li {
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+
+        li strong {
+            color: var(--text-main);
+        }
+
+        code {
+            background-color: #f1f5f9;
+            color: #be185d;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.9em;
+            border: 1px solid #e2e8f0;
+        }
+
+        .image-container {
+            width: 100%;
+            max-width: 100%; 
+            margin: 30px 0;
+            padding: 20px;
+            box-sizing: border-box; 
+            background-color: var(--bg-body);
+            border-radius: var(--radius);
+            border: 1px dashed var(--border-heavy);
+            text-align: center;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-light);
+            margin-top: 60px;
+            font-size: 0.95rem;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-surface);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
+            .page-section { padding: 40px 30px; }
+        }
+
+        @media (max-width: 768px) {
+            body { padding-top: 70px; }
+            nav { height: 70px; }
+            
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background-color: rgba(255, 255, 255, 0.98);
+                backdrop-filter: blur(10px);
+                box-shadow: var(--shadow-md);
+                padding: 20px;
+                gap: 8px;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links li {
+                border-radius: 8px;
+                padding: 14px 20px;
+                font-size: 1.1rem;
+            }
+
+            .nav-links li.active {
+                border-radius: 8px;
+                box-shadow: none;
+                border-left: 4px solid var(--accent-blue);
+                background-color: var(--accent-light);
+            }
+
+            .mobile-menu-btn { display: block; }
+            .grid-3, .grid-2 { grid-template-columns: 1fr; }
+            .hero { padding: 60px 20px; }
+            .hero h1 { font-size: 2.2rem; }
+            .page-section { padding: 30px 20px; margin-bottom: 40px; }
+            .section-header h2 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-brand" onclick="navigate('home')">
+            ⚙️ <span>GNNAudit</span>
+        </div>
+        <button class="mobile-menu-btn" onclick="toggleMenu()">☰</button>
+        <ul class="nav-links" id="navLinks">
+            <li class="active" onclick="navigate('home')" data-target="home">Home</li>
+            <li onclick="navigate('phase1')" data-target="phase1">1. ONNX</li>
+            <li onclick="navigate('phase2')" data-target="phase2">2. Explainability</li>
+            <li onclick="navigate('phase3')" data-target="phase3">3. Ablation</li>
+            <li onclick="navigate('phase4')" data-target="phase4">4. Steering</li>
+            <li onclick="navigate('phase5')" data-target="phase5">5. Quantization</li>
+        </ul>
+    </nav>
+
+    <main>
+        <section id="home" class="page-section active">
+            <div class="hero">
+                <h1>Optimizing Graph Neural Networks for <span>Production Execution</span></h1>
+                <p>A comprehensive, deep-dive engineering audit transforming a PyTorch Geometric research baseline into a hardware-optimized, deeply explainable, and natively quantized inference engine for edge deployment.</p>
+                <button class="btn-primary" onclick="navigate('phase1')">Begin the Audit</button>
+            </div>
+
+            <div class="grid-3">
+                <div class="card interactive" onclick="navigate('phase1')">
+                    <h3>Phase 1: Deployment</h3>
+                    <p>Exporting PyTorch architectures to ONNX runtime with dynamic axes. Identifying execution bottlenecks via strictly separated preprocessing and inference benchmarking.</p>
+                </div>
+                <div class="card interactive" onclick="navigate('phase2')">
+                    <h3>Phase 2: Explainability</h3>
+                    <p>Engineering a heuristic mining pipeline to extract topological archetypes, utilizing GNNExplainer to compare the structural dependency of GCN vs. GAT architectures.</p>
+                </div>
+                <div class="card interactive" onclick="navigate('phase3')">
+                    <h3>Phase 3: Ablation</h3>
+                    <p>Conducting iterative, surgical pruning of redundant attention mechanisms to achieve a massive 50% structural footprint reduction and corresponding latency improvement.</p>
+                </div>
+                <div class="card interactive" onclick="navigate('phase4')">
+                    <h3>Phase 4: Latent Steering</h3>
+                    <p>Isolating 64D concept centroids and injecting adversarial vectors into the hidden state to conduct a 126-scenario model robustness and classification shift audit.</p>
+                </div>
+                <div class="card interactive" onclick="navigate('phase5')">
+                    <h3>Phase 5: Quantization</h3>
+                    <p>Applying PTDQ and QAT to compress the model by 4x. Bypassing iOS compiler limitations by engineering a decoupled CoreML (Math) and Swift (Routing) edge architecture.</p>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-top: 50px;">
+                <div class="status-card success">
+                    <h4>What Worked: Accuracy Under QAT & iOS Decoupling</h4>
+                    <p>Quantizing neural networks usually incurs an accuracy penalty. Here, the INT8 restriction acted as a powerful regularizer, and QAT drove the final accuracy up to 91.90%. Furthermore, the decoupled CoreML + Swift architecture successfully bypassed Apple's compiler limitations, proving that complex PyG networks can be executed on edge devices if the dense math and graph routing are intelligently separated.</p>
+                </div>
+                <div class="status-card warning">
+                    <h4>What Didn't Work: CPU Dynamic Conversion Overhead</h4>
+                    <p>A deep hardware benchmark revealed a practical deployment quirk: INT8 was not strictly faster on standard CPUs for this specific model. Because dynamic quantization requires the CPU to convert FP32 input activations into INT8 on-the-fly before multiplying them by the saved INT8 weights, this conversion overhead actually outweighed the speed benefits of reduced 8-bit math on a graph as tiny as Cora.</p>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="phase1" class="page-section">
+            <div class="tag-container">
+                <span class="tag">ONNX Runtime</span>
+                <span class="tag">Dynamic Axes</span>
+                <span class="tag">Hardware Profiling</span>
+            </div>
+            <div class="section-header">
+                <h2>Phase 1: ONNX Export & Inference Benchmarking</h2>
+                <p>Evaluating production readiness and hardware-agnostic deployment efficiency by transitioning from native PyTorch execution to highly optimized ONNX C++ backends.</p>
+            </div>
+            
+            <div class="content-block">
+                <h3>1. Objective</h3>
+                <p>The primary objective of this initial engineering phase was to systematically transition a research-grade Graph Neural Network, specifically a Graph Convolutional Network trained on the Cora citation dataset, into a highly optimized, production-ready inference pipeline. While PyTorch provides a flexible environment for dynamic computational graphs during training, relying on native PyTorch execution in production introduces substantial dependency bloat, high memory overhead, and sub-optimal inference speeds. The goal was to achieve a baseline accuracy exceeding eighty-two percent, decouple the framework from the PyTorch backend via the Open Neural Network Exchange format, and rigorously benchmark execution latency and memory consumption across varying batch sizes.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>2. Procedure</h3>
+                <ul>
+                    <li><strong>Model Initialization and Dynamic Serialization:</strong> The architectural framework of the baseline Graph Convolutional Network was instantiated and loaded with previously optimized champion weights to guarantee the accuracy threshold was satisfied. Following validation, the PyTorch model was serialized utilizing the <code>torch.onnx.export</code> application programming interface. This critical export process intentionally incorporated dynamic axes for both the underlying node features and the adjacency matrix, a deliberate engineering decision ensuring the resulting artifact could fluidly accept highly variable subgraph sizes during runtime without recompilation.</li>
+                    <li><strong>Runtime Configuration and Batched Pipeline Construction:</strong> An <code>onnxruntime.InferenceSession</code> was subsequently initialized to securely load the exported computational graph, explicitly configuring the session to rely on the host central processing unit for hardware execution. A robust batched inference pipeline was then constructed to systematically process graph workloads containing discrete batch sizes of one, ten, thirty-two, sixty-four, and one hundred papers simultaneously, simulating a realistic production environment where request volumes fluctuate dynamically.</li>
+                    <li><strong>Hardware Profiling and Granular Timing Decoupling:</strong> To effectively prevent the reporting of misleading total-runtime metrics, the benchmarking script deployed precision performance counters to strictly isolate the latency across three distinct operational phases. The pipeline individually logged the preprocessing time required to cast tensors into NumPy arrays, the core mathematical inference time across PyTorch CPU, PyTorch MPS, and ONNX CPU, and the postprocessing time required to extract categorical predictions, while tracking memory footprint via the <code>psutil</code> library.</li>
+                </ul>
+            </div>
+            
+            <div class="image-container">
+                <img src="task1_benchmark_plot.png" alt="Inference Latency Benchmark Plot" style="max-width: 100%; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <p style="font-size: 0.9rem; color: #64748b; margin-top: 10px;">Figure 1: Inference latency across different batch sizes and hardware configurations.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>3. Insights and Analysis</h3>
+                <p>The comprehensive timing breakdowns generated by the profiling pipeline revealed profound insights into the scaling behaviors of graph neural networks and the practical realities of edge hardware deployment. The ONNX runtime, executing purely on the host central processing unit, demonstrated exceptional computational scaling capabilities that vastly outperformed native execution. For a minimal batch size of a single sample, the ONNX inference latency registered at an already impressive 0.027 milliseconds. However, powered by highly optimized C++ vectorization under the hood of the runtime engine, the latency per sample plummeted exponentially as the batch size increased, achieving an astonishing execution speed of exactly 0.002 milliseconds per sample at larger batch sizes of sixty-four and one hundred.</p>
+                <p>Conversely, the hardware acceleration analysis illuminated a classic bottleneck regarding the deployment of small-scale Graph Neural Networks on modern Apple Silicon. The PyTorch Metal Performance Shaders backend, which utilizes the dedicated graphical processing unit, was consistently the slowest performer across all tested parameters, requiring 3.729 milliseconds to process a batch of one hundred samples compared to ONNX's 0.211 milliseconds. Because the Cora dataset is extremely small and mathematically sparse, the unavoidable latency overhead required to package the matrix data, dispatch it across the internal PCIe bus from the CPU to the GPU, and retrieve the processed results vastly exceeded the time it took to simply perform parallel mathematics natively on the host processor.</p>
+                <p>Furthermore, the isolated timing logs successfully highlighted a critical architectural shift in the deployment bottleneck once the core mathematics were optimized. At a maximum batch size of one hundred, the core ONNX mathematical inference required a mere 0.211 milliseconds to complete the forward pass, while the initial preprocessing phase required a massive 1.190 milliseconds. This conclusively proves that once the model's internal mathematics are fully accelerated via the Open Neural Network Exchange format, the primary application bottleneck shifts entirely away from the neural network and onto the data ingestion, application programming interface translation, and memory casting mechanisms.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>4. What Worked vs Didn't Work</h3>
+                <div class="grid-2">
+                    <div class="status-card success">
+                        <h4>What Worked</h4>
+                        <ul>
+                            <li><strong>ONNX CPU Acceleration:</strong> Exporting with dynamic axes allowed the CPU to achieve a near-instant 0.002 ms per sample via C++ optimization.</li>
+                            <li><strong>Bottleneck Identification:</strong> Decoupling timing phases proved that preprocessing (tensor formatting) is 5x slower than the actual neural network math.</li>
+                        </ul>
+                    </div>
+                    <div class="status-card danger">
+                        <h4>What Didn't Work</h4>
+                        <ul>
+                            <li><strong>Apple MPS GPU Dispatching:</strong> The Apple GPU (MPS) was the slowest backend because the Cora graph is too small to justify the overhead of moving data from CPU to GPU.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>5. Conclusion</h3>
+                <p>This initial benchmarking phase successfully transitioned the Graph Convolutional Network architecture from an experimental research state into a highly optimized, production-ready inference engine. The accumulated benchmarking data conclusively dictates that for small-scale, sparse graph workloads such as the Cora citation network, deploying a dynamically exported ONNX model on a standard central processing unit is vastly superior to utilizing specialized graphical hardware. Moving forward toward production deployment, subsequent engineering optimization efforts should abandon the neural network's internal mathematics and focus exclusively on rewriting the preprocessing and data-shuffling pipelines to feed the hyper-fast ONNX runtime more efficiently.</p>
+            </div>
+
+            <div class="file-list">
+                <h4>🗂️ Associated Artifacts & Source Files</h4>
+                <span class="file-tag">1_onnx_benchmark.py</span>
+                <span class="file-tag">task1_timing_breakdown.csv</span>
+                <span class="file-tag">cora_model.onnx</span>
+            </div>
+        </section>
+
+        <section id="phase2" class="page-section">
+            <div class="tag-container">
+                <span class="tag">GNNExplainer</span>
+                <span class="tag">NetworkX</span>
+                <span class="tag">PyVis HTML</span>
+            </div>
+            <div class="section-header">
+                <h2>Phase 2: Explainability & GCN vs GAT Decision Analysis</h2>
+                <p>Opening the algorithmic "black box" to mathematically demonstrate why graph models make specific predictions, and comparing the structural dependency of GCN versus GAT architectures.</p>
+            </div>
+            
+            <div class="content-block">
+                <h3>1. Objective</h3>
+                <p>The primary objective of this phase was to demystify the internal decision-making processes of Graph Neural Networks by deploying the GNNExplainer algorithm on the Cora citation dataset. By auditing the model's predictions, the project sought to identify the specific structural citations and textual features that drive classification for both Graph Convolutional Networks and Graph Attention Networks. This comparative analysis aimed to determine how architectural differences influence the weighting of neighborhood information, ultimately providing a transparent, human-interpretable validation of why a specific research paper is assigned to a particular scientific category rather than relying on opaque performance metrics.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>2. Procedure</h3>
+                <ul>
+                    <li><strong>Heuristic Node Isolation and Mining:</strong> An advanced data mining script was engineered to move beyond random sampling by mathematically isolating five distinct topological "Archetypes." These included "Slam Dunk" cases for high-confidence correctness, "Heterophily Hubs" for nodes with noisy/conflicting neighborhoods, and "Lucky Guesses" for nodes sitting on borderline classification boundaries. This rigorous selection process ensured that the explainability audit covered the full spectrum of the model's performance landscape, testing it under both ideal and adversarial graph conditions to ensure results were not coincidental.</li>
+                    <li><strong>GNNExplainer Deployment and Optimization:</strong> The GNNExplainer algorithm was executed for 150 epochs per node, optimizing a fractional edge mask to isolate the minimal subgraph required to maintain the model's original prediction. This process involved a multi-layer trace of the message-passing flow, effectively ranking citation importance and generating a weighted adjacency matrix. The pipeline was designed to handle log-probabilities and return importance-weighted subgraphs that highlight the most influential citing and cited papers for each target node, providing a clear mathematical "proof" for each topic label.</li>
+                    <li><strong>Multi-Layer Visualization and Reporting:</strong> The resulting influence masks were transformed into two distinct presentation layers to accommodate different analytical and reporting needs. A static dashboard using NetworkX and Matplotlib was developed to provide side-by-side comparative graphs for academic reporting, including automated text readouts of edge weights. Simultaneously, a dynamic, physics-enabled HTML visualization was built using the PyVis library to allow users to interactively explore the citation subgraphs within a standard web browser, using edge thickness and color-coding to denote the absolute importance of specific paper citations.</li>
+                </ul>
+            </div>
+            
+            <div class="image-container">
+                <img src="task2_visual.png" alt="Task 2 Visualization" style="max-width: 100%; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <p style="font-size: 0.9rem; color: #64748b; margin-top: 10px;">Figure 2: Task 2 Visualization</p>
+            </div>
+
+            <div class="content-block">
+                <h3>3. Insights and Analysis</h3>
+                <p>The comparative audit revealed significant architectural divergences between the GCN and GAT models regarding their reliance on graph topology and neighborhood features. The analysis indicated that GCN models tend to utilize a broader, more isotropic smoothing of neighborhood features, resulting in a significantly higher overall citation dependence with an average top-edge weight of approximately 0.7985. This suggests that GCN is structurally "noisier" as it struggles to ignore irrelevant citations. In contrast, the GAT architecture demonstrated superior anisotropic filtering, maintaining a more selective attention mechanism with a lower average top-edge weight of 0.6134. This architectural behavior proves that GAT is more effective at muting irrelevant citations when internal textual features provide sufficient signal for accurate classification.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>4. What Worked vs Didn't Work</h3>
+                <div class="grid-2">
+                    <div class="status-card success">
+                        <h4>What Worked</h4>
+                        <ul>
+                            <li><strong>Archetype Mining:</strong> The heuristic isolation of specific node types (like "Heterophily Hubs") worked exceptionally well to highlight where GCN fails and GAT succeeds in noisy environments.</li>
+                            <li><strong>PyVis Interactivity:</strong> The HTML-based browser visualizations successfully bypassed the limitations of static plotting, allowing for a 2-hop deep dive into the network that is impossible to view in a standard PDF.</li>
+                            <li><strong>Architectural Verification:</strong> The explainer quantitatively confirmed the mathematical theory that attention-based models are better at structural noise reduction than standard convolutional models.</li>
+                        </ul>
+                    </div>
+                    <div class="status-card danger">
+                        <h4>What Didn't Work</h4>
+                        <ul>
+                            <li><strong>UI Callback Redundancy:</strong> The initial interactive widgets suffered from redundant callback triggers in the Jupyter environment, causing the dashboard to render twice until a handler-wipe was implemented.</li>
+                            <li><strong>GCN Citation Poisoning:</strong> The GCN was frequently "poisoned" by neighboring paper topics in dense clusters, proving it lacks the gating mechanism required for high-accuracy citation filtering.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>5. Conclusion</h3>
+                <p>This explainability phase successfully transitioned the project from monitoring simple black-box performance metrics to gaining a granular understanding of algorithmic decision logic. By visualizing the "smoking gun" citations that drive GNN predictions, the project verified that GAT architectures possess a more sophisticated ability to distinguish between informative and distracting graph structures. This depth of analysis provides critical engineering feedback for future model selection, confirming that attention mechanisms offer a mathematically robust way to handle the high heterophily often found in real-world citation networks while maintaining a much higher level of interpretability for end-users and developers alike.</p>
+            </div>
+
+            <div class="file-list">
+                <h4>🗂️ Associated Artifacts & Source Files</h4>
+                <span class="file-tag">2a_explainer_miner.py</span>
+                <span class="file-tag">2b_explainer_analysis.ipynb</span>
+                <span class="file-tag">explainer_metadata.csv</span>
+            </div>
+        </section>
+
+        <section id="phase3" class="page-section">
+            <div class="tag-container">
+                <span class="tag">Surgical Pruning</span>
+                <span class="tag">Attention Ablation</span>
+                <span class="tag">Model Compression</span>
+            </div>
+            <div class="section-header">
+                <h2>Phase 3: Attention Head Ablation & GAT Pruning</h2>
+                <p>Identifying and excising redundant parallel attention mechanisms to drastically reduce architectural footprint and accelerate inference latency on edge hardware.</p>
+            </div>
+            
+            <div class="content-block">
+                <h3>1. Objective</h3>
+                <p>The primary objective of this experimental phase was to systematically evaluate the functional utility of individual attention heads within a multi-head Graph Attention Network architecture. By conducting a surgical ablation study on the Cora citation dataset, the project sought to identify redundant or counter-productive attention mechanisms that contribute to overparameterization without providing a meaningful predictive signal. The ultimate goal was to engineer a pruned, computationally efficient model that achieves a fifty percent reduction in head count while strictly maintaining at least ninety-eight percent of the baseline accuracy. This optimization process aimed to maximize throughput and minimize the physical parameter footprint of the neural network for constrained edge deployment.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>2. Procedure</h3>
+                <ul>
+                    <li><strong>Baseline Training and Systematic Ablation:</strong> A custom eight-head Prunable Graph Attention Network was instantiated and trained to convergence on the Apple Metal Performance Shaders backend to establish a foundational test accuracy benchmark of 89.30%. Following the training phase, a systematic ablation study was performed by masking the tensor outputs of each attention head individually, allowing the project to measure the exact accuracy delta and determine the specific mathematical contribution of every head to the final classification logic.</li>
+                    <li><strong>Importance Ranking and Iterative Pruning:</strong> The attention heads were ranked based on the magnitude of accuracy loss recorded during the ablation phase, effectively distinguishing between critical signal providers and noisy redundant heads. Instead of a single-step removal, an iterative pruning strategy was deployed where the weakest head was excised, followed by a ten-epoch "healing" phase. This retraining interval allowed the remaining weights to adapt and re-distribute the representational load, ensuring structural stability as the architecture shrank toward its target size.</li>
+                    <li><strong>Hardware Profiling and Latency Validation:</strong> Comprehensive hardware micro-benchmarks were executed to validate the real-world impact of the fifty percent architectural reduction specifically on the Apple Silicon architecture. The profiling pipeline measured inference latency improvements and physical parameter count reductions, providing a quantitative validation of how surgical pruning translates into increased compute efficiency and reduced disk storage requirements. This process ensured that the optimization was not merely theoretical but provided tangible performance gains on the target deployment hardware.</li>
+                </ul>
+            </div>
+            
+            <div class="image-container">
+                <img src="task3_visual.png" alt="Task 3 Pruning Plot" style="max-width: 100%; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <p style="font-size: 0.9rem; color: #64748b; margin-top: 10px;">Figure 3: Task 3 Pruning Plot</p>
+            </div>
+
+            <div class="content-block">
+                <h3>3. Insights and Analysis</h3>
+                <p>The data analysis revealed that architectural complexity does not always correlate with predictive performance, as several attention heads were identified as "active noise" that actively hindered the model's accuracy. Specifically, the importance ranking demonstrated that while heads two and four were mathematically vital to the network's understanding, masking heads one and five actually resulted in a paradoxical accuracy increase of 0.74%. By surgically removing these detrimental heads and allowing the network to heal, the project successfully delivered a pruned architecture that was approximately forty-nine percent faster than the baseline. This proves that attention mechanisms are often highly redundant in small-scale graph tasks, and surgical thinning allows for a more streamlined, efficient latent representation.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>4. What Worked vs Didn't Work</h3>
+                <div class="grid-2">
+                    <div class="status-card success">
+                        <h4>What Worked</h4>
+                        <ul>
+                            <li><strong>Iterative Healing Strategy:</strong> The decision to retrain the model for ten epochs between each head removal successfully prevented catastrophic forgetting and allowed the model to maintain or even improve its accuracy during compression.</li>
+                            <li><strong>Accuracy Preservation:</strong> The model comfortably exceeded the ninety-eight percent preservation requirement, proving that half of the attention heads in a standard GAT are functionally redundant for the Cora dataset.</li>
+                            <li><strong>Compute Efficiency:</strong> Slashing the parallel attention computations in half resulted in an almost perfect 1:1 scaling in compute efficiency, nearly doubling the inference speed on the Apple Silicon GPU.</li>
+                        </ul>
+                    </div>
+                    <div class="status-card danger">
+                        <h4>What Didn't Work</h4>
+                        <ul>
+                            <li><strong>MPS VRAM Transparency:</strong> Measuring physical VRAM savings on the Apple MPS backend was unsuccessful because the PyTorch Caching Allocator kept memory allocation flat at 75MB regardless of the actual model size reduction.</li>
+                            <li><strong>Zero-Shot Pruning:</strong> Initial tests of removing all four heads at once caused a significant accuracy dip that required longer retraining times compared to the much more stable iterative approach.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>5. Conclusion</h3>
+                <p>This phase successfully demonstrated that mechanistic interpretability is a direct pathway to significant model compression and hardware optimization. By moving away from a fixed, overparameterized GAT architecture and adopting a prunable, head-aware framework, the project achieved massive gains in both inference speed and physical storage efficiency. The final pruned model outperformed the original baseline in both speed and accuracy, proving that surgical pruning is a superior alternative to standard training for edge-ready Graph Neural Networks. This concludes that modern graph architectures can be significantly optimized by identifying and removing redundant attention channels that contribute nothing to the final decision logic of the model.</p>
+            </div>
+
+            <div class="file-list">
+                <h4>🗂️ Associated Artifacts & Source Files</h4>
+                <span class="file-tag">3_ablation.ipynb</span>
+                <span class="file-tag">task3_head_ranking.csv</span>
+                <span class="file-tag">task3_pruning_history.csv</span>
+            </div>
+        </section>
+
+        <section id="phase4" class="page-section">
+            <div class="tag-container">
+                <span class="tag">Latent Space</span>
+                <span class="tag">Concept Transfer</span>
+                <span class="tag">Adversarial Robustness</span>
+            </div>
+            <div class="section-header">
+                <h2>Phase 4: Concept Steering & Adversarial Activation Analysis</h2>
+                <p>Moving beyond structural interpretability to directly intervene in the high-dimensional latent space, forcing targeted classification shifts via injected concept vectors.</p>
+            </div>
+            
+            <div class="content-block">
+                <h3>1. Objective</h3>
+                <p>The primary objective of this experimental phase was to investigate the mechanistic interpretability and adversarial robustness of a Graph Convolutional Network by intervening directly in its high-dimensional latent space. By extracting internal representations from the hidden layers, the project sought to isolate the mathematical "centroids" of academic topics within the Cora citation network. The goal was to determine if these latent concepts could be hijacked at inference time using adversarial steering vectors to deliberately nudge the model's predictions towards incorrect classes without altering the physical graph structure. This audit provides a critical assessment of how deeply the model's classifications are anchored to its learned internal concepts versus its topological inputs.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>2. Procedure</h3>
+                <ul>
+                    <li><strong>Extraction of Latent Centroids and Concept Mapping:</strong> The first stage involved executing a full forward pass of the steerable Graph Convolutional Network under evaluation mode to capture the sixty-four-dimensional hidden states for all two thousand seven hundred and eight papers. From these raw activations, the project calculated the mean representation vector for each of the seven topic classes in the Cora dataset. These "concept vectors" established the mathematical center of gravity for each category in the latent space, serving as the foundational DNA required to map how the model distinguishes between disparate research fields like "Neural Networks" and "Rule Learning."</li>
+                    <li><strong>Generation of the Adversarial Vector Field:</strong> Following the extraction of class centroids, the project engineered a comprehensive field of forty-two unique adversarial steering directions. These vectors were defined mathematically as the difference between a target class centroid and a source class centroid, representing the specific directional "force" required to shift a node's identity. By iterating through every possible source-to-target combination, the pipeline created a systematic framework for testing the model's conceptual boundaries, ensuring that every potential classification error could be artificially induced through targeted latent perturbations rather than random noise.</li>
+                    <li><strong>Inference-Time Patching and Robustness Auditing:</strong> The final procedural stage implemented an inference-time patching mechanism that injected scaled adversarial vectors directly into the model's activations before the final classification layer. The audit utilized three distinct injection intensities, defined by alpha values of zero point one, zero point three, and zero point five, to measure the resulting degradation in prediction confidence. Success was quantified through a massive one hundred and twenty-six scenario audit, which recorded the average confidence drop across the original correct classes and utilized t-SNE dimensionality reduction to visually track the physical migration of nodes across the 2D latent clusters.</li>
+                </ul>
+            </div>
+            
+            <div class="image-container">
+                <div class="comparison-wrapper" style="display: flex; gap: 10px; justify-content: center;">
+                    <figure style="flex: 1; margin: 0;">
+                        <img src="task4_before.png" style="width: 100%; height: auto; border-radius: 8px;" alt="Before">
+                        <figcaption><b>Before Steering</b></figcaption>
+                    </figure>
+        
+                    <figure style="flex: 1; margin: 0;">
+                        <img src="task4_after.png" style="width: 100%; height: auto; border-radius: 8px;" alt="After">
+                        <figcaption><b>After Steering</b></figcaption>
+                    </figure>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>3. Insights and Analysis</h3>
+                <p>The robustness audit revealed that while the Graph Convolutional Network is highly effective at standard classification, its internal logic is surprisingly susceptible to targeted latent interventions. At low injection intensities, the model's reliance on structural graph routing and original textual features generally overpowered the adversarial vectors, resulting in negligible confidence shifts. However, as the intensity increased to zero point five, specific categorical boundaries in the latent space began to collapse entirely, particularly for broad topics like "Theory." The analysis identified that certain paths, such as "Theory" towards "Case Based," were significantly easier to steer than highly specific clusters like "Genetic Algorithms," which remained topologically anchored.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>4. What Worked vs Didn't Work</h3>
+                <div class="grid-2">
+                    <div class="status-card success">
+                        <h4>What Worked</h4>
+                        <ul>
+                            <li><strong>t-SNE Visualization:</strong> The dimensionality reduction successfully visualized the physical migration of nodes between class clusters, proving that latent steering can effectively reorganize the model's internal representation space.</li>
+                            <li><strong>Vulnerability Mapping:</strong> The 126-scenario audit provided a highly granular heatmap of vulnerability, allowing the team to identify exactly which class transitions were the most susceptible to adversarial concept transfer.</li>
+                            <li><strong>Mean Vector Stability:</strong> The extraction of centroids proved to be a stable method for capturing topic "DNA," providing a reliable mathematical basis for directional attacks across all seven Cora categories.</li>
+                        </ul>
+                    </div>
+                    <div class="status-card danger">
+                        <h4>What Didn't Work</h4>
+                        <ul>
+                            <li><strong>Low-Intensity Patching:</strong> Alpha values of 0.1 failed to significantly degrade confidence for most classes, suggesting the model has an inherent resilience against minor activation noise in its first layer.</li>
+                            <li><strong>Topological Anchoring:</strong> Steering nodes with extremely high citation degrees proved difficult, as the structural evidence from neighboring nodes often neutralized the influence of the injected latent concept vector.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>5. Conclusion</h3>
+                <p>This phase concluded that the internal representations of a Graph Neural Network are not merely static coordinates but are manipulable concepts that can be systematically hijacked. By proving that targeted latent steering can force specific classification shifts, the project demonstrated that model robustness must be evaluated not just at the input level, but within the hidden activation layers. The identification of "soft" versus "hard" class boundaries in the latent space provides essential data for building more resilient architectures that can better anchor their predictions against internal perturbations. This research successfully mapped the conceptual landscape of the Cora dataset, providing a blueprint for future adversarial defense strategies.</p>
+            </div>
+
+            <div class="file-list">
+                <h4>🗂️ Associated Artifacts & Source Files</h4>
+                <span class="file-tag">4_steering.ipynb</span>
+                <span class="file-tag">task4_steering_audit.csv</span>
+            </div>
+        </section>
+
+        <section id="phase5" class="page-section">
+            <div class="tag-container">
+                <span class="tag">INT8 Quantization</span>
+                <span class="tag">CoreML</span>
+                <span class="tag">Swift iOS Deployment</span>
+            </div>
+            <div class="section-header">
+                <h2>Phase 5: Hardware Quantization & iOS Edge Deployment</h2>
+                <p>Compressing the model via 8-bit quantization and engineering a decoupled architecture to deploy graph inference natively on constrained Apple mobile hardware.</p>
+            </div>
+            
+            <div class="content-block">
+                <h3>1. Objective</h3>
+                <p>The primary objective of this culminating phase was to drastically compress the memory footprint and computational overhead of the trained Graph Attention Network, specifically targeting constrained mobile edge environments such as Apple iOS devices. By transitioning the network's parameters from standard 32-bit floating-point precision down to 8-bit integers, the project sought to achieve a theoretical four-fold reduction in physical model size. Furthermore, this phase aimed to conquer the severe compiler limitations inherent to Apple's CoreML framework, which natively rejects the complex scatter-reduce operations required for graph message passing, necessitating a highly innovative decoupled deployment architecture to bridge the gap.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>2. Procedure</h3>
+                <ul>
+                    <li><strong>Baseline Training and Post-Training Dynamic Quantization:</strong> A fresh full-precision baseline was trained to convergence, establishing a footprint of 0.708 megabytes and an accuracy of 88.56%. Following this, Post-Training Dynamic Quantization was aggressively applied using the <code>torch.quantization.quantize_dynamic</code> API, specifically targeting the linear transformation layers to cast the internal weights into the <code>qint8</code> datatype, immediately slashing the storage requirements by nearly seventy-four percent.</li>
+                    <li><strong>Quantization-Aware Training (QAT):</strong> To recover from the inherent precision loss associated with zero-shot integer truncation, a sophisticated Quantization-Aware Training pipeline was implemented. By inserting fake quantization modules into the computational graph during a brief retraining phase, the network was forced to mathematically adapt to the simulated 8-bit numerical restrictions, dynamically adjusting its weight distributions to preserve the integrity of the attention mechanisms.</li>
+                    <li><strong>Decoupled Edge Architecture Export:</strong> A bespoke export script was engineered to bypass CoreML compiler failures by physically decoupling the network's operations. The heavy dense matrix multiplications were isolated, quantized, and compiled into a standalone CoreML model to run on the Apple Neural Engine, while the physical graph adjacency routing was exported as a lightweight CSV file to be processed natively by a custom Swift bridging script running on the iPhone's host processor.</li>
+                </ul>
+            </div>
+
+            <div class="content-block">
+                <h3>3. Insights and Analysis</h3>
+                <p>The compression metrics achieved during this phase were exceptionally successful, shrinking the model from 0.708 megabytes down to a mere 0.183 megabytes. Remarkably, rather than degrading performance, the stringent 8-bit numerical restriction acted as a powerful mathematical regularizer against overfitting, actively driving the final test accuracy up to 91.90% following the Quantization-Aware Training phase. However, rigorous hardware micro-benchmarking revealed a profound deployment quirk regarding dynamic quantization on extremely small datasets like Cora. Because the host central processing unit must continuously cast the incoming 32-bit floating-point activations into 8-bit integers on-the-fly during every single forward pass, this unavoidable data conversion overhead actually eclipsed the temporal benefits of executing the faster 8-bit integer mathematics.</p>
+            </div>
+
+            <div class="content-block">
+                <h3>4. What Worked vs Didn't Work</h3>
+                <div class="grid-2">
+                    <div class="status-card success">
+                        <h4>What Worked</h4>
+                        <ul>
+                            <li><strong>Accuracy & Compression:</strong> QAT successfully recovered and boosted the baseline accuracy to 91.90% while achieving the target ~4x reduction in physical model size.</li>
+                            <li><strong>iOS Decoupling:</strong> Separating the CoreML math from the Swift graph routing successfully bypassed Apple's compiler limitations, allowing PyG models to run on iOS.</li>
+                        </ul>
+                    </div>
+                    <div class="status-card danger">
+                        <h4>What Didn't Work</h4>
+                        <ul>
+                            <li><strong>Dynamic INT8 Inference Speed:</strong> Inference was not strictly faster on the CPU because the on-the-fly FP32-to-INT8 activation casting overhead outweighed the speed benefits of 8-bit math for this tiny graph.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-block">
+                <h3>5. Conclusion</h3>
+                <p>This final deployment phase conclusively proved that complex Graph Neural Networks can be highly optimized and securely packaged for constrained edge devices without sacrificing predictive accuracy. The engineered decoupled architecture successfully circumvents strict mobile compiler limitations, enabling the iPhone's dedicated Neural Engine to handle the heavy linear transformations while the central processing unit independently routes the graph messages. Ultimately, while dynamic quantization achieves massive storage reductions, the associated runtime casting overhead on small topological workloads dictates that future edge deployments should prioritize fully static quantization pipelines to maximize both memory efficiency and raw inference throughput simultaneously.</p>
+            </div>
+
+            <div class="file-list">
+                <h4>🗂️ Associated Artifacts & Source Files</h4>
+                <span class="file-tag">5_quantization.ipynb</span>
+                <span class="file-tag">5_export_decoupled.py</span>
+                <span class="file-tag">GraphEngine.swift</span>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>GNN Optimization & Engineering Deep Audit &copy; 2026. Built with semantic HTML5 and vanilla CSS/JavaScript.</p>
+    </footer>
+
+    <script>
+        // JavaScript for handling dynamic navigation without page reloads
+        function navigate(pageId) {
+            // 1. Hide all sections
+            const sections = document.querySelectorAll('.page-section');
+            sections.forEach(sec => sec.classList.remove('active'));
+
+            // 2. Show target section
+            document.getElementById(pageId).classList.add('active');
+
+            // 3. Update active state in navigation
+            const navItems = document.querySelectorAll('.nav-links li');
+            navItems.forEach(item => {
+                if(item.getAttribute('data-target') === pageId) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+
+            // 4. Scroll to top smoothly
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // 5. Close mobile menu if open
+            const navLinks = document.getElementById('navLinks');
+            if(navLinks.classList.contains('active')) {
+                navLinks.classList.remove('active');
+            }
+        }
+
+        // Mobile menu toggle
+        function toggleMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.toggle('active');
+        }
+    </script>
+</body>
+</html>
